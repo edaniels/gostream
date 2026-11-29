@@ -205,12 +205,12 @@ func (bs *basicStream) InputAudioChunks(props prop.Audio) (chan<- MediaReleasePa
 		return nil, errors.New("no audio in stream")
 	}
 	bs.mu.Lock()
+	defer bs.mu.Unlock()
 	if bs.audioLatencySet && bs.audioLatency != props.Latency {
 		return nil, errors.New("cannot stream audio source with different latencies")
 	}
 	bs.audioLatencySet = true
 	bs.audioLatency = props.Latency
-	bs.mu.Unlock()
 	return bs.inputAudioChan, nil
 }
 
