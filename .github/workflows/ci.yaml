@@ -31,7 +31,9 @@ jobs:
             libopusfile-dev \
             libva-dev \
             libvpx-dev \
-            libx264-dev
+            libx264-dev \
+            libx11-dev \
+            libxext-dev
       - name: Run Test Suite
         run: make lint test
   macos:
@@ -39,7 +41,7 @@ jobs:
     strategy:
       matrix:
         go:
-          - '1.21'
+          - '1.24'
     name: macOS Go ${{ matrix.go }}
     steps:
       - name: Checkout
@@ -64,4 +66,8 @@ jobs:
             libvpx \
             x264
       - name: Run Test Suite
-        run: make lint test
+        # Silence the linker's malformed LC_DYSYMTAB warning about the race
+        # runtime, which gotestfmt cannot parse.
+        env:
+          GOFLAGS: -ldflags=-extldflags=-Wl,-w
+        run: make test
